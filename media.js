@@ -12,10 +12,10 @@ const MEDIA_CONFIG = {
   // Foto-foto untuk background photobooth strip yang bergeser otomatis
   // 
   photoStrips: [
-    "img/strips/1.jpg",
-    "img/strips/2.jpg",
-    "img/strips/3.jpg",
-    "img/strips/4.jpg",
+    "img/strips/1.JPG",
+    "img/strips/2.JPG",
+    "img/strips/3.JPG",
+    "img/strips/4.JPG",
     "img/strips/5.jpg",
     "img/strips/6.jpeg"
   ],
