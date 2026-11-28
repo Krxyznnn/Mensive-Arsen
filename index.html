@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Mensiversary, Love!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Audio Latar -->
+  <audio id="bgMusic" loop preload="auto"></audio>
+
+  <!-- Background Photo Strip Marquee + LANY Blue Blur Veil -->
+  <div class="bg-stage" aria-hidden="true">
+    <div class="strip-grid" id="stripGrid"></div>
+    <div class="blue-blur-veil"></div>
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+  </div>
+
+  <!-- SCREEN 1: LIQUID GLASS PASSCODE GATE -->
+  <main id="lockScreen" class="screen active">
+    <section class="glass-card lock-card" id="lockCard">
+      <div class="badge-pill">a beautiful blur • 211226</div>
+      <h1 class="serif-title">For Arsen.</h1>
+      <p class="subtitle">Masukkan 6 digit passcode untuk membuka</p>
+
+      <!-- 6 Dot Indicators -->
+      <div class="pin-dots" id="pinDots">
+        <span></span><span></span><span></span>
+        <span></span><span></span><span></span>
+      </div>
+
+      <!-- Status & Clue -->
+      <p class="pin-feedback" id="pinFeedback"></p>
+      <div class="clue-box hidden" id="clueBox">
+        <span class="clue-tag">Clue</span>
+        <span id="clueText">tanggal jadian kita</span>
+      </div>
+
+      <!-- Keypad -->
+      <div class="keypad">
+        <button type="button" class="key-btn" data-num="1">1</button>
+        <button type="button" class="key-btn" data-num="2">2</button>
+        <button type="button" class="key-btn" data-num="3">3</button>
+        <button type="button" class="key-btn" data-num="4">4</button>
+        <button type="button" class="key-btn" data-num="5">5</button>
+        <button type="button" class="key-btn" data-num="6">6</button>
+        <button type="button" class="key-btn" data-num="7">7</button>
+        <button type="button" class="key-btn" data-num="8">8</button>
+        <button type="button" class="key-btn" data-num="9">9</button>
+        <button type="button" class="key-btn action-key" id="clearBtn">Clear</button>
+        <button type="button" class="key-btn" data-num="0">0</button>
+        <button type="button" class="key-btn action-key" id="delBtn">⌫</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- SCREEN 2: UNLOCKED ANNIVERSARY CONTENT -->
+  <main id="mainScreen" class="screen hidden">
+    <!-- Floating Top Controls -->
+    <header class="top-bar">
+      <button type="button" class="glass-pill music-pill" id="musicToggle">
+        <span class="eq-bars" id="eqBars">
+          <i></i><i></i><i></i>
+        </span>
+        <span id="songLabel">Honeybee — Olivia Rodrigo</span>
+      </button>
+
+      <button type="button" class="glass-pill eye-pill" id="peekToggle">
+        Lihat Foto
+      </button>
+    </header>
+
+    <div class="content-stack" id="contentStack">
+      <!-- Hero & Live Counter -->
+      <section class="glass-card hero-card reveal-on-scroll">
+        <div class="badge-pill">04 . 11 . 2026 — 23:00 WIB</div>
+        <h1 class="serif-title">Happy Mensiversary, <em>Lovee.</em></h1>
+        <p class="hero-sub">Setiap detik yang jalan bareng kamu selalu jadi bagian favoritku.</p>
+
+        <div class="counter-grid" id="liveCounter">
+          <div class="counter-item">
+            <strong id="daysVal">0</strong>
+            <span>Hari</span>
+          </div>
+          <div class="counter-item">
+            <strong id="hoursVal">00</strong>
+            <span>Jam</span>
+          </div>
+          <div class="counter-item">
+            <strong id="minsVal">00</strong>
+            <span>Menit</span>
+          </div>
+          <div class="counter-item">
+            <strong id="secsVal">00</strong>
+            <span>Detik</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactive Jar Bottle of Encouragement -->
+      <section class="glass-card jar-card reveal-on-scroll">
+        <h2 class="section-title">Little Jar <em>for You</em></h2>
+        <p class="section-desc">Ketuk botolnya kalau kamu lagi capek, butuh semangat, atau kangen aku.</p>
+
+        <button type="button" class="jar-wrapper" id="jarBtn" aria-label="Buka pesan dari botol">
+          <div class="jar-lid"></div>
+          <div class="jar-neck"></div>
+          <div class="jar-body" id="jarBody">
+            <!-- Isian bintang & gulungan kertas penuh di dalam botol -->
+            <span class="jar-scroll sc1"></span>
+            <span class="jar-scroll sc2"></span>
+            <span class="jar-scroll sc3"></span>
+            <span class="jar-scroll sc4"></span>
+            <span class="jar-scroll sc5"></span>
+            <span class="jar-scroll sc6"></span>
+            <span class="paper-star s1">✦</span>
+            <span class="paper-star s2">★</span>
+            <span class="paper-star s3">✦</span>
+            <span class="paper-star s4">★</span>
+            <span class="paper-star s5">✦</span>
+            <span class="paper-star s6">★</span>
+            <span class="paper-star s7">✦</span>
+            <span class="paper-star s8">★</span>
+            <span class="paper-star s9">✦</span>
+            <span class="paper-star s10">★</span>
+            <span class="jar-label">tap me</span>
+          </div>
+        </button>
+
+        <div class="note-reveal hidden" id="noteReveal">
+          <div class="note-counter" id="noteCounter">Note #1</div>
+          <p id="noteContent"></p>
+          <span class="note-hint">ketuk botol lagi untuk ambil kertas lain</span>
+        </div>
+      </section>
+
+      <!-- Memories Grid: Our First Date (Video Loop) & My First Gift From Him -->
+      <section class="memories-grid">
+        <article class="glass-card memory-card reveal-on-scroll">
+          <div class="media-frame">
+            <video id="firstDateVideo" autoplay loop muted playsinline>
+              Your browser does not support the video tag.
+            </video>
+          </div>
+          <div class="memory-info">
+            <span class="memory-tag">Chapter 01</span>
+            <h3>Our First Date</h3>
+            <p>Momen pertama yang bikin semuanya mulai terasa nyata. Inget ga? awal kita date itu nemenin COD an Iphone kamu terus pas pulang kita nyasar tebak tebakan jalan gara gara HP kita mati WKWKWK. itu juga first aku dijemput sama kamu.. mamasii yaa :D</p>
+          </div>
+        </article>
+
+        <article class="glass-card memory-card reveal-on-scroll">
+          <div class="media-frame">
+            <img id="firstGiftImg" alt="My First Gift From Him" />
+          </div>
+          <div class="memory-info">
+            <span class="memory-tag">Keepsake</span>
+            <h3>My First Gift From Him</h3>
+            <p>Actually, Ini my first gift yang termakan hehe. tetapi my really first gift adalah kamu. kehadiran kamu ke hidup aku adalah segalanya buat akuu.</p>
+          </div>
+        </article>
+      </section>
+
+      <!-- Closing Anniversary Letter -->
+      <section class="glass-card letter-card reveal-on-scroll">
+        <h2 class="serif-title small">For <em>My Love Of My Life</em>,</h2>
+        <p>
+          Terima kasih sudah hadir dan jadi tempat pulang paling tenang buat aku.
+          Di tengah hari-hari yang kadang riuh dan bikin capek, kamu selalu punya cara
+          buat bikin semuanya terasa lebih ringan. Selalu jaga kesehatan ya? aku sayang banget sama kamu
+          Terima kasih juga karna telah mengembalikan apa yang hilang dari aku, dan bikin aku jadi lebih baik dari sebelumnya. Aku bersyukur banget bisa ketemu kamu, dan semoga kita bisa terus bareng-bareng sampai tua nanti.
+        </p>
+        <p>
+          Semoga kita terus tumbuh bareng, saling ngertiin tanpa harus banyak nebak,
+          dan selalu nemuin alasan buat ketawa bareng—sesederhana makan mie atau jajan es krim berdua.
+        </p>
+        <div class="signature">
+          <span>Always yours,</span>
+          <strong>Ibraa • 211226</strong>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="media.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
