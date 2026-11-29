@@ -730,6 +730,8 @@ body.peek-mode .content-stack {
 }
 
 .song-item {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -810,17 +812,68 @@ body.peek-mode .content-stack {
   color: var(--text-muted);
 }
 
-.song-arrow {
+.song-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   flex-shrink: 0;
-  color: rgba(191, 219, 254, 0.75);
-  font-size: 0.9rem;
-  padding-right: 4px;
-  transition: transform 0.15s ease, color 0.15s ease;
 }
 
-.song-item:hover .song-arrow {
-  transform: translate(2px, -2px);
+.preview-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(147, 197, 253, 0.35);
+  background: rgba(59, 130, 246, 0.22);
+  color: #dbeafe;
+  font-size: 0.78rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease, border-color 0.2s ease;
+}
+
+.preview-btn:hover {
+  background: rgba(59, 130, 246, 0.4);
+  transform: scale(1.06);
+}
+
+.song-item.is-playing .preview-btn {
+  background: rgba(147, 197, 253, 0.9);
+  border-color: #fff;
+  color: #0b1e4b;
+}
+
+.song-yt-link {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(191, 219, 254, 0.72);
+  font-size: 0.85rem;
+  text-decoration: none;
+  transition: background 0.2s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.song-yt-link:hover {
+  background: rgba(255, 255, 255, 0.14);
   color: #fff;
+  transform: translate(1px, -1px);
+}
+
+.song-progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2.5px;
+  width: 0%;
+  background: linear-gradient(90deg, #60a5fa, #bfdbfe);
+  border-radius: 0 2px 2px 0;
+  transition: width 0.15s linear;
+  pointer-events: none;
 }
 
 /* Open playlist button */

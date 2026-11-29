@@ -175,6 +175,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   musicToggle.addEventListener("click", () => {
     if (bgMusic.paused) {
+      if (typeof pausePlaylistPreview === "function") {
+        pausePlaylistPreview(false);
+      }
       bgMusic.play().then(() => eqBars.classList.add("playing")).catch(() => {});
     } else {
       bgMusic.pause();
@@ -211,17 +214,93 @@ document.addEventListener("DOMContentLoaded", () => {
   updateCounter();
   setInterval(updateCounter, 1000);
 
-  // === 7. OUR PLAYLIST ===
-  const PLAYLIST_ID = 'PLc-HCRUH86qk';
+  // === 7. OUR PLAYLIST (30s AUDIO PREVIEW + YOUTUBE MUSIC LINK) ===
+  const previewAudio = document.getElementById("previewAudio");
+  let activeSongItem = null;
+  let resumeBgAfterPreview = false;
 
-  // Click song item → buka lagu di YouTube Music
-  songItems.forEach((item) => {
-    item.addEventListener('click', () => {
-      const vid = item.dataset.vid;
-      songItems.forEach(el => el.classList.remove('active'));
-      item.classList.add('active');
-      window.open(`https://music.youtube.com/watch?v=${vid}&list=${PLAYLIST_ID}`, '_blank', 'noopener');
+  function setItemPlayingState(item, playing) {
+    if (!item) return;
+    item.classList.toggle("is-playing", playing);
+    const btn = item.querySelector(".preview-btn");
+    if (btn) btn.textContent = playing ? "❚❚" : "▶";
+  }
+
+  function pausePlaylistPreview(shouldResumeBg = true) {
+    if (!previewAudio.paused) {
+      previewAudio.pause();
+    }
+    if (activeSongItem) {
+      setItemPlayingState(activeSongItem, false);
+    }
+    if (shouldResumeBg && resumeBgAfterPreview) {
+      resumeBgAfterPreview = false;
+      bgMusic.play().then(() => eqBars.classList.add("playing")).catch(() => {});
+    }
+  }
+
+  function resetAllSongUI() {
+    songItems.forEach((el) => {
+      el.classList.remove("active", "is-playing");
+      const btn = el.querySelector(".preview-btn");
+      if (btn) btn.textContent = "▶";
+      const bar = el.querySelector(".song-progress");
+      if (bar) bar.style.width = "0%";
     });
+  }
+
+  songItems.forEach((item) => {
+    const ytLink = item.querySelector(".song-yt-link");
+    if (ytLink) {
+      ytLink.addEventListener("click", (e) => e.stopPropagation());
+    }
+
+    item.addEventListener("click", () => {
+      const previewUrl = item.dataset.preview;
+      if (!previewUrl) return;
+
+      // Toggle pause jika klik lagu yang sedang diputar
+      if (activeSongItem === item && !previewAudio.paused) {
+        pausePlaylistPreview(true);
+        return;
+      }
+
+      // Pause lagu latar supaya tidak tabrakan dengan preview
+      if (!bgMusic.paused) {
+        resumeBgAfterPreview = true;
+        bgMusic.pause();
+        eqBars.classList.remove("playing");
+      }
+
+      // Ganti lagu jika beda dari yang sedang dimuat
+      if (activeSongItem !== item) {
+        resetAllSongUI();
+        activeSongItem = item;
+        item.classList.add("active");
+        previewAudio.src = previewUrl;
+      }
+
+      previewAudio.play()
+        .then(() => setItemPlayingState(item, true))
+        .catch(() => setItemPlayingState(item, false));
+    });
+  });
+
+  previewAudio.addEventListener("timeupdate", () => {
+    if (!activeSongItem || !previewAudio.duration) return;
+    const bar = activeSongItem.querySelector(".song-progress");
+    if (bar) {
+      const pct = Math.min(100, (previewAudio.currentTime / previewAudio.duration) * 100);
+      bar.style.width = `${pct}%`;
+    }
+  });
+
+  previewAudio.addEventListener("ended", () => {
+    if (activeSongItem) {
+      const bar = activeSongItem.querySelector(".song-progress");
+      if (bar) bar.style.width = "0%";
+    }
+    pausePlaylistPreview(true);
   });
 
   // === 7. JAR OF ENCOURAGEMENT ===
