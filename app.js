@@ -121,6 +121,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // === 4. SCROLL REVEAL ANIMATION ===
   const revealElements = document.querySelectorAll(".reveal-on-scroll");
+  const songItems = document.querySelectorAll(".song-item");
+
   const scrollObserver = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
@@ -132,10 +134,25 @@ document.addEventListener("DOMContentLoaded", () => {
     { threshold: 0.14 }
   );
 
+  // Animasi tiap lagu setiap masuk/keluar viewport saat playlist di-scroll
+  const songScrollObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        entry.target.classList.toggle("song-visible", entry.isIntersecting);
+      });
+    },
+    { threshold: 0.12 }
+  );
+
   function initScrollReveal() {
     revealElements.forEach((el, idx) => {
       el.style.transitionDelay = `${Math.min(idx * 0.08, 0.24)}s`;
       scrollObserver.observe(el);
+    });
+
+    songItems.forEach((item, idx) => {
+      item.style.transitionDelay = `${(idx % 3) * 0.045}s`;
+      songScrollObserver.observe(item);
     });
   }
 
@@ -193,6 +210,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
   updateCounter();
   setInterval(updateCounter, 1000);
+
+  // === 7. OUR PLAYLIST ===
+  const PLAYLIST_ID = 'PLc-HCRUH86qk';
+
+  // Click song item → buka lagu di YouTube Music
+  songItems.forEach((item) => {
+    item.addEventListener('click', () => {
+      const vid = item.dataset.vid;
+      songItems.forEach(el => el.classList.remove('active'));
+      item.classList.add('active');
+      window.open(`https://music.youtube.com/watch?v=${vid}&list=${PLAYLIST_ID}`, '_blank', 'noopener');
+    });
+  });
 
   // === 7. JAR OF ENCOURAGEMENT ===
   const jarBtn = document.getElementById("jarBtn");
