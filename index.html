@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=5" />
+  <link rel="stylesheet" href="style.css?v=6" />
 </head>
 <body>
   <!-- Audio Latar & Preview Playlist -->
@@ -160,6 +160,70 @@
               <span class="step-date">04 Jan</span>
               <strong class="step-label">2nd Mensive ✨</strong>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Our First Conversation (WhatsApp Auto-Bubble Replay) -->
+      <section class="glass-card convo-card reveal-on-scroll" id="convoCard">
+        <div class="convo-card-head">
+          <div>
+            <span class="memory-tag">Chapter 00 • 09 Okt 2026</span>
+            <h2 class="section-title">Our First <em>Conversation</em></h2>
+          </div>
+          <button type="button" class="wa-replay-btn" id="waReplayBtn" aria-label="Putar ulang chat">
+            ↻ Replay
+          </button>
+        </div>
+
+        <div class="wa-phone" aria-label="Animasi chat WhatsApp our first conversation">
+          <!-- WhatsApp Header -->
+          <div class="wa-header">
+            <div class="wa-header-left">
+              <span class="wa-back" aria-hidden="true">←</span>
+              <img class="wa-avatar" src="img/chat/avatar.jpg" alt="acennn" />
+              <div class="wa-contact">
+                <strong>acennn🤸🏻‍♂️🤟🏻</strong>
+                <span class="wa-status" id="waStatus">online</span>
+              </div>
+            </div>
+            <div class="wa-header-icons" aria-hidden="true">
+              <span>📹</span>
+              <span>📞</span>
+              <span>⋮</span>
+            </div>
+          </div>
+
+          <!-- Pinned Message -->
+          <div class="wa-pinned">
+            <span class="wa-pin-icon" aria-hidden="true">📌</span>
+            <span>akuuu sayangg bangett sama kamuuu</span>
+          </div>
+
+          <!-- Chat Body -->
+          <div class="wa-body" id="waBody">
+            <div class="wa-date-chip">15 September 2026</div>
+            <div class="wa-e2e-note">
+              🔒 Pesan dan telepon terenkripsi secara end-to-end. Hanya orang di obrolan ini yang bisa membaca, mendengarkan, atau membagikannya. <strong>Pelajari selengkapnya.</strong>
+            </div>
+            <div class="wa-date-chip">9 Oktober 2026</div>
+
+            <div class="wa-messages" id="waMessages"></div>
+
+            <div class="wa-typing hidden" id="waTyping">
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+
+          <!-- Bottom Input Bar -->
+          <div class="wa-input-bar" aria-hidden="true">
+            <div class="wa-input-pill">
+              <span class="wa-icon-muted">☺</span>
+              <span class="wa-placeholder">Ketik pesan</span>
+              <span class="wa-icon-muted">📎</span>
+              <span class="wa-icon-muted">📷</span>
+            </div>
+            <div class="wa-mic-btn">🎤</div>
           </div>
         </div>
       </section>
@@ -480,6 +544,6 @@
   </div>
 
   <script src="media.js?v=4"></script>
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>

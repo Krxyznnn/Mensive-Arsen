@@ -159,6 +159,21 @@ document.addEventListener("DOMContentLoaded", () => {
       item.style.transitionDelay = `${(idx % 3) * 0.045}s`;
       songScrollObserver.observe(item);
     });
+
+    if (typeof startWaConversation === "function" && convoCard) {
+      const convoObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting && !waHasStarted) {
+              waHasStarted = true;
+              startWaConversation();
+            }
+          });
+        },
+        { threshold: 0.25 }
+      );
+      convoObserver.observe(convoCard);
+    }
   }
 
   // === 5. UNLOCK CINEMATIC DOOR + TEXT INTRO + AUTO-PLAY MUSIC ===
@@ -909,5 +924,150 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (finaleNextBtn) {
     finaleNextBtn.addEventListener("click", startOutroTyping);
+  }
+
+  // === 10. OUR FIRST CONVERSATION (WHATSAPP AUTO-BUBBLE ANIMATION) ===
+  const convoCard = document.getElementById("convoCard");
+  const waBody = document.getElementById("waBody");
+  const waMessages = document.getElementById("waMessages");
+  const waTyping = document.getElementById("waTyping");
+  const waStatus = document.getElementById("waStatus");
+  const waReplayBtn = document.getElementById("waReplayBtn");
+
+  const WA_SCRIPT = [
+    { side: "out", text: "san", time: "20.32", delay: 650 },
+    { side: "out", text: "ini mau tonjok tonjokan online kah mereka?", time: "20.32", delay: 1100 },
+    { side: "out", img: "img/chat/patrick.jpg", time: "20.32", delay: 1200 },
+    { side: "in", text: "WKWKWKWKWKW", time: "20.32", typing: 950, delay: 1450 },
+    { side: "in", text: "ga ngertiii lagii", time: "20.32", typing: 750, delay: 1150 },
+    { side: "out", text: "gua puas juga nyemprot lala secara langsung jujur", time: "20.32", delay: 1450 },
+    {
+      side: "in",
+      quoteAuthor: "Anda",
+      quoteText: "gua puas juga nyemprot lala secara langsung jujur",
+      text: "Aduhh iya lagi",
+      time: "20.32",
+      typing: 1050,
+      delay: 1500
+    }
+  ];
+
+  let waTimers = [];
+  let waHasStarted = false;
+
+  function clearWaTimers() {
+    waTimers.forEach((id) => clearTimeout(id));
+    waTimers = [];
+  }
+
+  function createWaRow(msg) {
+    const row = document.createElement("div");
+    row.className = `wa-row ${msg.side}${msg.img ? " img-row" : ""}`;
+
+    if (msg.img) {
+      const fwd = document.createElement("span");
+      fwd.className = "wa-forward-icon";
+      fwd.textContent = "↪";
+      row.appendChild(fwd);
+    }
+
+    const bubble = document.createElement("div");
+    bubble.className = `wa-bubble${msg.img ? " img-bubble" : ""}`;
+
+    if (msg.quoteText) {
+      const quote = document.createElement("div");
+      quote.className = "wa-quote";
+      const author = document.createElement("span");
+      author.className = "wa-quote-author";
+      author.textContent = msg.quoteAuthor || "Anda";
+      const qText = document.createElement("span");
+      qText.className = "wa-quote-text";
+      qText.textContent = msg.quoteText;
+      quote.appendChild(author);
+      quote.appendChild(qText);
+      bubble.appendChild(quote);
+    }
+
+    if (msg.img) {
+      const img = document.createElement("img");
+      img.src = msg.img;
+      img.alt = "Patrick Star sticker";
+      bubble.appendChild(img);
+    } else if (msg.text) {
+      const txt = document.createElement("span");
+      txt.className = "wa-text-line";
+      txt.textContent = msg.text;
+      bubble.appendChild(txt);
+    }
+
+    const meta = document.createElement("span");
+    meta.className = "wa-meta";
+    meta.textContent = msg.time;
+    if (msg.side === "out") {
+      const ticks = document.createElement("span");
+      ticks.className = "wa-ticks";
+      ticks.textContent = "✓✓";
+      meta.appendChild(ticks);
+    }
+    bubble.appendChild(meta);
+    row.appendChild(bubble);
+    return row;
+  }
+
+  function setTypingState(isTyping) {
+    if (waTyping) waTyping.classList.toggle("hidden", !isTyping);
+    if (waStatus) {
+      waStatus.textContent = isTyping ? "mengetik..." : "online";
+      waStatus.classList.toggle("is-typing", isTyping);
+    }
+    if (waBody) {
+      waBody.scrollTop = waBody.scrollHeight;
+    }
+  }
+
+  function startWaConversation() {
+    if (!waMessages || !waBody) return;
+    clearWaTimers();
+    waMessages.innerHTML = "";
+    setTypingState(false);
+    waBody.scrollTop = 0;
+
+    let elapsed = 250;
+    WA_SCRIPT.forEach((msg) => {
+      if (msg.typing) {
+        waTimers.push(setTimeout(() => {
+          setTypingState(true);
+        }, elapsed));
+        elapsed += msg.typing;
+      } else {
+        elapsed += msg.delay;
+      }
+
+      waTimers.push(setTimeout(() => {
+        setTypingState(false);
+        const row = createWaRow(msg);
+        waMessages.appendChild(row);
+        requestAnimationFrame(() => {
+          row.classList.add("show");
+          waBody.scrollTop = waBody.scrollHeight;
+        });
+      }, elapsed));
+
+      if (msg.typing) {
+        elapsed += Math.max(450, msg.delay - msg.typing);
+      }
+    });
+
+    // Auto loop halus setelah semua bubble selesai muncul
+    waTimers.push(setTimeout(() => {
+      startWaConversation();
+    }, elapsed + 4800));
+  }
+
+  if (waReplayBtn) {
+    waReplayBtn.addEventListener("click", () => {
+      waHasStarted = true;
+      startWaConversation();
+    });
   }
 });
