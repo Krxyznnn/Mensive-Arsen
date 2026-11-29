@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=3" />
+  <link rel="stylesheet" href="style.css?v=5" />
 </head>
 <body>
   <!-- Audio Latar & Preview Playlist -->
@@ -120,6 +120,46 @@
           <div class="counter-item">
             <strong id="secsVal">00</strong>
             <span>Detik</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Road Map Menuju Mensive ke-2 -->
+      <section class="glass-card roadmap-card reveal-on-scroll" id="roadmapCard">
+        <div class="roadmap-head">
+          <div>
+            <span class="memory-tag">Our Journey</span>
+            <h2 class="roadmap-title">Road to <em>2nd Mensiversary</em></h2>
+          </div>
+          <span class="roadmap-pill" id="roadmapCountdown">Menuju Mensive ke-2 ✨</span>
+        </div>
+
+        <div class="roadmap-track-wrap">
+          <div class="roadmap-track">
+            <div class="roadmap-track-fill" id="roadmapProgress"></div>
+          </div>
+
+          <div class="roadmap-steps">
+            <div class="roadmap-step" data-date="2026-11-04T23:00:00+07:00">
+              <div class="step-dot"></div>
+              <span class="step-date">04 Nov</span>
+              <strong class="step-label">Day One</strong>
+            </div>
+            <div class="roadmap-step" data-date="2026-11-18T00:00:00+07:00">
+              <div class="step-dot"></div>
+              <span class="step-date">Nov</span>
+              <strong class="step-label">First Date &amp; Gift</strong>
+            </div>
+            <div class="roadmap-step" data-date="2026-12-04T23:00:00+07:00">
+              <div class="step-dot"></div>
+              <span class="step-date">04 Des</span>
+              <strong class="step-label">1st Mensive</strong>
+            </div>
+            <div class="roadmap-step" data-date="2027-01-04T23:00:00+07:00">
+              <div class="step-dot"></div>
+              <span class="step-date">04 Jan</span>
+              <strong class="step-label">2nd Mensive ✨</strong>
+            </div>
           </div>
         </div>
       </section>
@@ -395,10 +435,51 @@
           <strong>Ibraa • 211226</strong>
         </div>
       </section>
+
+      <!-- Tempting Finale Button -->
+      <div class="finale-trigger-wrap reveal-on-scroll">
+        <button type="button" class="danger-glass-btn" id="finaleBtn">
+          <span class="danger-dot" aria-hidden="true"></span>
+          <span>Don't press it, or something will happened!</span>
+        </button>
+      </div>
     </div>
   </main>
 
-  <script src="media.js?v=3"></script>
-  <script src="app.js?v=3"></script>
+  <!-- FINALE FIREWORKS, FLOWERS & AESTHETIC FRAMED GALLERY -->
+  <div id="finaleLayer" class="finale-layer hidden" aria-hidden="true">
+    <canvas id="finaleCanvas"></canvas>
+
+    <div class="finale-gallery hidden" id="finaleGallery">
+      <div class="finale-gallery-head">
+        <span class="badge-pill">Our Memories • Framed</span>
+        <h2 class="serif-title small">Us, <em>in Every Frame.</em></h2>
+        <p class="section-desc">Setiap momen kecil bareng kamu selalu layak disimpan baik-baik.</p>
+      </div>
+
+      <div class="framed-grid" id="framedGrid"></div>
+
+      <div class="finale-actions">
+        <button type="button" class="glass-pill finale-back-btn" id="finaleBackBtn">
+          ← Kembali
+        </button>
+        <button type="button" class="glass-pill finale-next-btn" id="finaleNextBtn">
+          Next →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BLACK TYPING OUTRO OVERLAY -->
+  <div id="outroOverlay" class="outro-overlay hidden" aria-hidden="true">
+    <div class="outro-stage">
+      <p class="outro-text" id="outroTextWrap">
+        <span id="outroTyped"></span><span class="type-caret" aria-hidden="true"></span>
+      </p>
+    </div>
+  </div>
+
+  <script src="media.js?v=4"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>
