@@ -65,8 +65,10 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  let isUnlocking = false;
+
   function handleDigit(digit) {
-    if (enteredPin.length >= 6) return;
+    if (isUnlocking || enteredPin.length >= 6) return;
     enteredPin += digit;
     pinFeedback.textContent = "";
     updateDots();
@@ -78,6 +80,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function verifyPin() {
     if (enteredPin === CORRECT_PIN) {
+      isUnlocking = true;
       unlockApp();
     } else {
       wrongAttempts++;
@@ -100,18 +103,20 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   document.getElementById("delBtn").addEventListener("click", () => {
+    if (isUnlocking) return;
     enteredPin = enteredPin.slice(0, -1);
     updateDots();
   });
 
   document.getElementById("clearBtn").addEventListener("click", () => {
+    if (isUnlocking) return;
     enteredPin = "";
     pinFeedback.textContent = "";
     updateDots();
   });
 
   document.addEventListener("keydown", (e) => {
-    if (lockScreen.classList.contains("hidden")) return;
+    if (isUnlocking || lockScreen.classList.contains("hidden")) return;
     if (/^[0-9]$/.test(e.key)) handleDigit(e.key);
     if (e.key === "Backspace") {
       enteredPin = enteredPin.slice(0, -1);
@@ -156,21 +161,64 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // === 5. UNLOCK & AUTO-PLAY MUSIC + VIDEO ===
+  // === 5. UNLOCK CINEMATIC DOOR + TEXT INTRO + AUTO-PLAY MUSIC ===
   const eqBars = document.getElementById("eqBars");
   const musicToggle = document.getElementById("musicToggle");
+  const introPortal = document.getElementById("introPortal");
+  const introLine1 = document.getElementById("introLine1");
+  const introLine2 = document.getElementById("introLine2");
 
   function unlockApp() {
-    lockScreen.classList.add("hidden");
-    mainScreen.classList.remove("hidden");
-    window.scrollTo({ top: 0, behavior: "instant" });
-
-    initScrollReveal();
-    firstDateVideo.play().catch(() => {});
-
+    // Mulai musik latar pas pintu mulai kebuka
     bgMusic.play()
       .then(() => eqBars.classList.add("playing"))
       .catch(() => eqBars.classList.remove("playing"));
+
+    // 1. Pudarkan lock card & tampilkan gerbang pintu tertutup sebentar
+    lockScreen.classList.add("unlocking");
+    introPortal.classList.remove("hidden");
+
+    // 2. Pintu kebuka pelan + ngebelesat masuk ke background gelap
+    setTimeout(() => {
+      introPortal.classList.add("doors-open");
+    }, 320);
+
+    // 3. Teks 1: "Hi there, Muhammad Ahsan Rizqi..."
+    setTimeout(() => {
+      lockScreen.classList.add("hidden");
+      introLine1.classList.add("is-visible");
+    }, 2650);
+
+    setTimeout(() => {
+      introLine1.classList.remove("is-visible");
+      introLine1.classList.add("is-exiting");
+    }, 4850);
+
+    // 4. Teks 2: "This stuff is for you.."
+    setTimeout(() => {
+      introLine2.classList.add("is-visible");
+    }, 5450);
+
+    setTimeout(() => {
+      introLine2.classList.remove("is-visible");
+      introLine2.classList.add("is-exiting");
+    }, 7350);
+
+    // 5. Masuk ke halaman utama
+    setTimeout(() => {
+      mainScreen.classList.remove("hidden");
+      mainScreen.classList.add("entering");
+      window.scrollTo({ top: 0, behavior: "instant" });
+
+      initScrollReveal();
+      firstDateVideo.play().catch(() => {});
+      introPortal.classList.add("portal-done");
+    }, 7950);
+
+    setTimeout(() => {
+      introPortal.classList.add("hidden");
+      mainScreen.classList.remove("entering");
+    }, 8900);
   }
 
   musicToggle.addEventListener("click", () => {
