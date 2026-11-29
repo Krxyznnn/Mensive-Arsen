@@ -436,6 +436,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const finaleBackBtn = document.getElementById("finaleBackBtn");
   const finaleNextBtn = document.getElementById("finaleNextBtn");
   const outroOverlay = document.getElementById("outroOverlay");
+  const outroFlowerCanvas = document.getElementById("outroFlowerCanvas");
   const outroTextWrap = document.getElementById("outroTextWrap");
   const outroTyped = document.getElementById("outroTyped");
 
@@ -849,10 +850,221 @@ document.addEventListener("DOMContentLoaded", () => {
   ];
 
   let outroTimers = [];
+  let outroAnimId = null;
+  let outroTargetBloom = 0;
 
   function clearOutroTimers() {
     outroTimers.forEach((id) => clearTimeout(id));
     outroTimers = [];
+    if (outroAnimId) {
+      cancelAnimationFrame(outroAnimId);
+      outroAnimId = null;
+    }
+  }
+
+  function startOutroBouquet() {
+    if (!outroFlowerCanvas) return;
+    const ctx = outroFlowerCanvas.getContext("2d");
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    outroFlowerCanvas.width = W * dpr;
+    outroFlowerCanvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const scale = Math.min(W, H) / 760;
+    const baseX = W / 2;
+    const baseY = H * 0.92;
+    const knotY = H * 0.78;
+    let outroCurrentBloom = 0;
+
+    // Susunan buket bunga: tumbuh dari tangkai/kuncup di kalimat awal -> mekar penuh di kalimat terakhir
+    const bouquetSpec = [
+      { dx: 0, dy: -290, r: 58, bloomStart: 0.24, outer: "#fbcfe8", inner: "#fdf2f8", core: "#fef08a" },
+      { dx: -95, dy: -265, r: 50, bloomStart: 0.30, outer: "#bfdbfe", inner: "#eff6ff", core: "#fde68a" },
+      { dx: 95, dy: -265, r: 50, bloomStart: 0.33, outer: "#ddd6fe", inner: "#f5f3ff", core: "#fef08a" },
+      { dx: -175, dy: -215, r: 44, bloomStart: 0.40, outer: "#fecdd3", inner: "#fff1f2", core: "#fde68a" },
+      { dx: 175, dy: -215, r: 44, bloomStart: 0.43, outer: "#bae6fd", inner: "#f0f9ff", core: "#fef08a" },
+      { dx: -52, dy: -205, r: 52, bloomStart: 0.35, outer: "#f8fafc", inner: "#ffffff", core: "#fcd34d" },
+      { dx: 54, dy: -205, r: 52, bloomStart: 0.38, outer: "#fbcfe8", inner: "#fff1f2", core: "#fde68a" },
+      { dx: -128, dy: -155, r: 46, bloomStart: 0.46, outer: "#bfdbfe", inner: "#eff6ff", core: "#fef08a" },
+      { dx: 128, dy: -155, r: 46, bloomStart: 0.49, outer: "#fecdd3", inner: "#fff1f2", core: "#fde68a" },
+      { dx: 0, dy: -145, r: 52, bloomStart: 0.44, outer: "#ddd6fe", inner: "#f5f3ff", core: "#fef08a" },
+      { dx: -68, dy: -105, r: 42, bloomStart: 0.52, outer: "#bae6fd", inner: "#f0f9ff", core: "#fde68a" },
+      { dx: 68, dy: -105, r: 42, bloomStart: 0.55, outer: "#fbcfe8", inner: "#fdf2f8", core: "#fef08a" }
+    ];
+
+    const leaves = [
+      { angle: -0.95, len: 165 },
+      { angle: -0.58, len: 215 },
+      { angle: -0.22, len: 245 },
+      { angle: 0.24, len: 245 },
+      { angle: 0.6, len: 215 },
+      { angle: 0.96, len: 165 }
+    ];
+
+    const motes = Array.from({ length: 24 }, () => ({
+      x: baseX + (Math.random() - 0.5) * 360 * Math.max(0.7, scale),
+      y: H * (0.45 + Math.random() * 0.45),
+      vy: 0.22 + Math.random() * 0.45,
+      r: 1.4 + Math.random() * 2.4,
+      phase: Math.random() * Math.PI * 2,
+      alpha: 0.08 + Math.random() * 0.16
+    }));
+
+    const startTime = performance.now();
+
+    function drawBloom(cx, cy, r, bloom, rot, outerCol, innerCol, coreCol) {
+      if (bloom <= 0.01) return;
+      const ease = 1 - Math.pow(1 - bloom, 2.4);
+      const openScale = 0.2 + 0.8 * ease;
+      const spread = 0.24 + 0.76 * ease;
+      const alpha = (0.12 + 0.18 * ease) * Math.min(1, bloom * 2.2);
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rot);
+      ctx.scale(openScale, openScale);
+
+      // Kelopak luar transparan mekar bertahap
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = outerCol;
+      for (let i = 0; i < 6; i++) {
+        ctx.save();
+        ctx.rotate((Math.PI * 2 * i) / 6);
+        ctx.beginPath();
+        ctx.ellipse(0, -r * 0.56 * spread, r * (0.2 + 0.18 * ease), r * (0.34 + 0.26 * ease), 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Kelopak dalam muncul dan terbuka makin lebar menjelang kalimat terakhir
+      if (ease > 0.15) {
+        const innerEase = Math.min(1, (ease - 0.15) / 0.85);
+        ctx.globalAlpha = alpha * 0.88 * innerEase;
+        ctx.fillStyle = innerCol;
+        for (let i = 0; i < 6; i++) {
+          ctx.save();
+          ctx.rotate((Math.PI * 2 * i) / 6 + Math.PI / 6);
+          ctx.beginPath();
+          ctx.ellipse(0, -r * 0.38 * spread, r * 0.24 * innerEase, r * 0.42 * innerEase, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // Inti bunga makin bersinar saat mekar penuh
+      ctx.globalAlpha = alpha * (0.7 + 0.65 * ease);
+      ctx.beginPath();
+      ctx.arc(0, 0, r * (0.1 + 0.1 * ease), 0, Math.PI * 2);
+      ctx.fillStyle = coreCol;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function renderBouquet(nowTs) {
+      const sec = (nowTs - startTime) / 1000;
+      outroCurrentBloom += (outroTargetBloom - outroCurrentBloom) * 0.045;
+      const bProg = outroCurrentBloom;
+
+      ctx.clearRect(0, 0, W, H);
+
+      const s = Math.max(0.68, Math.min(1.15, scale * 1.12));
+      const sway = Math.sin(sec * 0.75) * 6;
+
+      // 1. Daun & tangkai buket tumbuh perlahan di 2 kalimat pertama (bProg 0 -> 0.35)
+      ctx.save();
+      leaves.forEach((lf, idx) => {
+        const leafProg = Math.max(0, Math.min(1, (bProg - idx * 0.025) / 0.28));
+        const ease = 1 - Math.pow(1 - leafProg, 3);
+        if (ease <= 0.01) return;
+        const lx = baseX + Math.sin(lf.angle) * lf.len * s * ease + sway * 0.4;
+        const ly = knotY - Math.cos(lf.angle) * lf.len * s * ease;
+
+        ctx.save();
+        ctx.globalAlpha = 0.15 * ease;
+        ctx.strokeStyle = "#93c5fd";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(baseX, baseY + 18);
+        ctx.quadraticCurveTo(baseX + Math.sin(lf.angle) * 20, knotY, lx, ly);
+        ctx.stroke();
+
+        ctx.translate(lx, ly);
+        ctx.rotate(lf.angle);
+        ctx.fillStyle = "#86efac";
+        ctx.globalAlpha = 0.13 * ease;
+        ctx.beginPath();
+        ctx.ellipse(0, -14 * s, 10 * s, 26 * s, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // Tangkai tiap bunga tumbuh memanjang sebelum kuncupnya mekar
+      bouquetSpec.forEach((b, idx) => {
+        const stemProg = Math.max(0, Math.min(1, (bProg - idx * 0.012) / 0.34));
+        const ease = 1 - Math.pow(1 - stemProg, 3);
+        if (ease <= 0.01) return;
+        const fx = baseX + b.dx * s * ease + sway * (0.5 + (idx % 3) * 0.15);
+        const fy = baseY + (knotY + b.dy * s - baseY) * ease;
+
+        ctx.save();
+        ctx.globalAlpha = 0.16 * ease;
+        ctx.strokeStyle = "#bae6fd";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(baseX, baseY + 24);
+        ctx.quadraticCurveTo(baseX + b.dx * s * 0.25 * ease, knotY, fx, fy);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // Pita ikatan buket halus
+      const ribbonProg = Math.max(0, Math.min(1, (bProg - 0.12) / 0.22));
+      if (ribbonProg > 0.01) {
+        ctx.save();
+        ctx.globalAlpha = 0.2 * ribbonProg;
+        ctx.fillStyle = "#bfdbfe";
+        ctx.beginPath();
+        ctx.ellipse(baseX, knotY + 26 * s, 28 * s * ribbonProg, 8 * s, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 2. Kuntum bunga mulai muncul bertahap lalu MEKAR PENUH saat kalimat terakhir
+      bouquetSpec.forEach((b, idx) => {
+        const stemProg = Math.max(0, Math.min(1, (bProg - idx * 0.012) / 0.34));
+        const stemEase = 1 - Math.pow(1 - stemProg, 3);
+        const fx = baseX + b.dx * s * stemEase + sway * (0.5 + (idx % 3) * 0.15);
+        const fy = baseY + (knotY + b.dy * s - baseY) * stemEase + Math.cos(sec * 0.8 + idx) * 2.5;
+
+        const flowerBloom = Math.max(0, Math.min(1, (bProg - b.bloomStart) / (0.94 - b.bloomStart)));
+        const rot = Math.sin(sec * 0.45 + idx) * 0.12 + idx * 0.35 + (1 - flowerBloom) * 0.4;
+        drawBloom(fx, fy, b.r * s, flowerBloom, rot, b.outer, b.inner, b.core);
+      });
+
+      // 3. Partikel cahaya lembut makin banyak saat bunga mekar penuh
+      motes.forEach((m) => {
+        m.y -= m.vy;
+        m.x += Math.sin(sec * 1.1 + m.phase) * 0.35;
+        if (m.y < H * 0.15) {
+          m.y = H * 0.9;
+          m.x = baseX + (Math.random() - 0.5) * 380 * s;
+        }
+        ctx.save();
+        ctx.globalAlpha = m.alpha * Math.min(1, bProg * 1.6);
+        ctx.fillStyle = "#dbeafe";
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+      ctx.restore();
+
+      outroAnimId = requestAnimationFrame(renderBouquet);
+    }
+
+    outroAnimId = requestAnimationFrame(renderBouquet);
   }
 
   function startOutroTyping() {
@@ -860,9 +1072,11 @@ document.addEventListener("DOMContentLoaded", () => {
     clearOutroTimers();
     clearFinaleTimers();
 
+    outroTargetBloom = 0.02;
     outroTyped.textContent = "";
     outroTextWrap.classList.remove("is-fading");
     outroOverlay.classList.remove("hidden");
+    startOutroBouquet();
 
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
@@ -870,9 +1084,20 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
 
+    // Target mekar per baris kalimat (0..5) -> mekar sempurna di kalimat terakhir!
+    const LINE_BLOOM_BANDS = [
+      [0.04, 0.18], // Thank u sou much for being born in this world
+      [0.18, 0.34], // Thank u soo much for choosing me
+      [0.34, 0.52], // Thank u soo much for always there for me
+      [0.52, 0.66], // once again..
+      [0.66, 0.96], // Thankk u soo much for everything, Ahsan.. (Mekar besar!)
+      [0.96, 1.00]  // let's go back to our first page (Mekar penuh!)
+    ];
+
     function typeLine(lineIdx) {
       if (lineIdx >= OUTRO_LINES.length) {
         // Kembali ke halaman awal setelah masukin PIN
+        outroTargetBloom = 1;
         document.body.classList.remove("finale-mode");
         finaleGallery.classList.remove("is-visible");
         finaleGallery.classList.add("hidden");
@@ -885,6 +1110,7 @@ document.addEventListener("DOMContentLoaded", () => {
         outroOverlay.classList.remove("is-open");
 
         outroTimers.push(setTimeout(() => {
+          clearOutroTimers();
           outroOverlay.classList.add("hidden");
           mainScreen.classList.remove("entering");
         }, 900));
@@ -892,6 +1118,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       const { text, hold } = OUTRO_LINES[lineIdx];
+      const [bandStart, bandEnd] = LINE_BLOOM_BANDS[lineIdx] || [0.9, 1];
       outroTyped.textContent = "";
       outroTextWrap.classList.remove("is-fading");
 
@@ -901,9 +1128,11 @@ document.addEventListener("DOMContentLoaded", () => {
           const ch = text[charIdx];
           outroTyped.textContent += ch;
           charIdx++;
+          outroTargetBloom = bandStart + (bandEnd - bandStart) * (charIdx / text.length);
           const delay = (ch === "." || ch === ",") ? 115 : 46;
           outroTimers.push(setTimeout(typeNextChar, delay));
         } else {
+          outroTargetBloom = bandEnd;
           outroTimers.push(setTimeout(() => {
             outroTextWrap.classList.add("is-fading");
             outroTimers.push(setTimeout(() => {
